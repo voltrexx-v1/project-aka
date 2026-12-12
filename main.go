@@ -350,10 +350,6 @@ func handleBenchmark(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ============================================================================
-// 10. FUNGSI UTAMA (MAIN)
-// ============================================================================
-
 func main() {
 	// 1. Baca seluruh interval dari file CSV
 	var err error
