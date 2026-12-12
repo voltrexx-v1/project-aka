@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKA Weather Analyzer</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- A. Header -->
+  <header class="header">
+    <div class="container">
+      <h1>AKA Weather Analyzer</h1>
+      <p>Analisis Perbandingan Algoritma FPB Iteratif dan Rekursif</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Pesan error jika koneksi ke server atau validasi gagal -->
+    <div id="pesan-error" class="kotak-error tersembunyi"></div>
+
+    <!-- B. Ringkasan Dataset -->
+    <section class="bagian">
+      <h2>Ringkasan Dataset</h2>
+      <p class="keterangan" id="info-file">
+        Dataset sumber: <code>weatherHistory.csv</code> (Kaggle Weather Dataset, variabel utama <code>Temperature (C)</code>) &rarr; file hasil preprocessing: <code>data/interval_antarpuncak.csv</code>.
+      </p>
+
+      <div class="grid-ringkasan">
+        <div class="kartu-stat">
+          <span class="label-stat">Jumlah Interval</span>
+          <strong class="nilai-stat" id="jumlah-interval">-</strong>
+          <span class="sub-stat">Interval antarpuncak aktual</span>
+        </div>
+
+        <div class="kartu-stat">
+          <span class="label-stat">Hasil FPB Iteratif</span>
+          <strong class="nilai-stat" id="fpb-iteratif">-</strong>
+          <span class="sub-stat">Algoritma Euclidean loop</span>
+        </div>
+
+        <div class="kartu-stat">
+          <span class="label-stat">Hasil FPB Rekursif</span>
+          <strong class="nilai-stat" id="fpb-rekursif">-</strong>
+          <span class="sub-stat" id="status-fpb">Memeriksa kesesuaian...</span>
+        </div>
+      </div>
+
+      <div class="catatan-objektif">
+        <strong>Catatan Interpretasi Hasil Dataset:</strong>
+        Hasil FPB keseluruhan bernilai <strong>1</strong> menunjukkan bahwa seluruh interval antarpuncak suhu harian pada dataset tidak memiliki pembagi bersama yang lebih besar dari 1. Oleh karena itu, hasil ini tidak mengklaim keberadaan satu periode siklus iklim berulang yang seragam.
+      </div>
+    </section>
+
+    <!-- C. Penjelasan Algoritma & Analisis Kompleksitas -->
+    <section class="bagian">
+      <h2>Penjelasan Algoritma dan Analisis Kompleksitas</h2>
+      <div class="grid-dua">
+        <div class="kartu">
+          <h3>Algoritma FPB Iteratif</h3>
+          <p>
+            Menghitung Faktor Persekutuan Terbesar (FPB) dua bilangan menggunakan perulangan <code>for</code>
+            dan operator modulo (<code>%</code>). Nilai <code>a</code> dan <code>b</code> diperbarui pada
+            setiap iterasi sampai <code>b == 0</code>, lalu hasil akhir dikembalikan.
+          </p>
+          <pre><code>func gcdIteratif(a, b int) int {
+    for b != 0 {
+        a, b = b, a%b
+    }
+    if a &lt; 0 {
+        return -a
+    }
+    return a
+}</code></pre>
+          <ul class="daftar-kompleksitas">
+            <li><strong>Kompleksitas Waktu:</strong> <code>O(log(min(a,b)))</code></li>
+            <li><strong>Kompleksitas Ruang:</strong> <code>O(1)</code> (hanya memakai variabel tetap)</li>
+          </ul>
+        </div>
+
+        <div class="kartu">
+          <h3>Algoritma FPB Rekursif</h3>
+          <p>
+            Menghitung FPB dengan cara fungsi memanggil dirinya sendiri menggunakan argumen
+            <code>(b, a%b)</code>. Pemanggilan berhenti saat kondisi dasar (<em>base case</em>)
+            <code>b == 0</code> terpenuhi.
+          </p>
+          <pre><code>func gcdRekursif(a, b int) int {
+    if b == 0 {
+        if a &lt; 0 {
+            return -a
+        }
+        return a
+    }
+    return gcdRekursif(b, a%b)
+}</code></pre>
+          <ul class="daftar-kompleksitas">
+            <li><strong>Kompleksitas Waktu:</strong> <code>O(log(min(a,b)))</code></li>
+            <li><strong>Kompleksitas Ruang:</strong> <code>O(log(min(a,b)))</code> (tumpukan <em>call stack</em>)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Ringkasan Kompleksitas Teoretis Utama -->
+      <div class="kartu kartu-kompleksitas">
+        <h3>Kompleksitas Teoretis Algoritma Euclidean</h3>
+        <div class="pembungkus-tabel">
+          <table class="tabel-data">
+            <thead>
+              <tr>
+                <th>Algoritma</th>
+                <th>Kompleksitas Waktu</th>
+                <th>Kompleksitas Ruang (Tambahan)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>FPB Iteratif</strong></td>
+                <td><code>O(log(min(a,b)))</code></td>
+                <td><code>O(1)</code></td>
+              </tr>
+              <tr>
+                <td><strong>FPB Rekursif</strong></td>
+                <td><code>O(log(min(a,b)))</code></td>
+                <td><code>O(log(min(a,b)))</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="penjelasan-kompleksitas">
+          Kedua algoritma menerapkan metode Euclidean untuk mencari FPB dua bilangan <code>a</code> dan <code>b</code>,
+          di mana nilai sisa bagi mengecil cepat pada setiap langkah sehingga kompleksitas waktu teoretis keduanya sama,
+          yaitu <code>O(log(min(a,b)))</code>. Perbedaan teoretisnya terletak pada penggunaan memori: versi iteratif
+          hanya membutuhkan ruang konstan <code>O(1)</code>, sedangkan versi rekursif membutuhkan ruang tumpukan
+          pemanggilan fungsi (<em>call stack</em>) sebesar <code>O(log(min(a,b)))</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- D. Pengujian & Benchmark -->
+    <section class="bagian">
+      <h2>Pengujian dan Benchmark Waktu Eksekusi</h2>
+      <p class="keterangan">
+        Pilih algoritma dan masukkan ukuran input (<strong>1 sampai 10.000</strong>). Input sampai
+        <strong>846</strong> menggunakan data interval <strong>Aktual</strong>, sedangkan input di atas
+        <strong>846</strong> menggunakan data <strong>Sintetis</strong> hasil pengulangan urutan interval
+        aktual (bukan data pengamatan cuaca baru).
+      </p>
+
+      <!-- Panel Kontrol Pilihan Algoritma & Input Ukuran Data -->
+      <div class="kartu panel-kontrol">
+        <div class="grid-kontrol">
+          <div class="grup-input">
+            <label for="pilihan-algoritma">Pilihan Algoritma</label>
+            <select id="pilihan-algoritma">
+              <option value="keduanya" selected>Bandingkan Keduanya</option>
+              <option value="iteratif">Iteratif</option>
+              <option value="rekursif">Rekursif</option>
+            </select>
+          </div>
+
+          <div class="grup-input">
+            <label for="input-ukuran">Ukuran Input (1 – 10.000)</label>
+            <input type="number" id="input-ukuran" min="1" max="10000" value="846" placeholder="Contoh: 846">
+            <div id="info-jenis-data" class="info-jenis-data">
+              <span class="label-aktual">Aktual</span>
+              <span>Menggunakan 846 data interval aktual dari dataset.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grup-tombol">
+          <button id="tombol-uji-tunggal" class="tombol-sekunder">Uji Ukuran Ini</button>
+          <button id="tombol-benchmark" class="tombol-utama">Jalankan Benchmark Lengkap</button>
+        </div>
+      </div>
+
+      <p id="status-benchmark" class="status-teks">
+        Pilih algoritma dan ukuran input, lalu klik <strong>Uji Ukuran Ini</strong> atau
+        <strong>Jalankan Benchmark Lengkap</strong>.
+      </p>
+
+      <!-- Ringkasan hasil cepat untuk ukuran input yang dipilih -->
+      <div id="hasil-ringkas" class="kartu hasil-ringkas tersembunyi"></div>
+
+      <!-- Tabel Perbandingan -->
+      <div class="kartu">
+        <div class="pembungkus-tabel">
+          <table class="tabel-data">
+            <thead>
+              <tr>
+                <th>Ukuran Input</th>
+                <th>Jenis Data</th>
+                <th>Waktu Iteratif (µs)</th>
+                <th>Waktu Rekursif (µs)</th>
+                <th>FPB Iteratif</th>
+                <th>FPB Rekursif</th>
+              </tr>
+            </thead>
+            <tbody id="isi-tabel-benchmark">
+              <tr>
+                <td colspan="6" class="baris-kosong">
+                  Belum ada hasil pengujian. Tekan tombol pengujian di atas.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. Grafik -->
+    <section class="bagian">
+      <h2>Grafik Perbandingan Waktu Eksekusi</h2>
+      <div class="kartu">
+        <p id="pesan-grafik" class="keterangan">
+          Grafik akan ditampilkan setelah pengujian selesai dijalankan.
+        </p>
+        <div class="area-grafik">
+          <canvas id="grafik-benchmark"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. Analisis Hasil Perbandingan Algoritma -->
+    <section class="bagian">
+      <h2>Analisis Hasil Perbandingan Algoritma</h2>
+      <div id="konten-analisis" class="kartu">
+        <p class="keterangan" style="margin-bottom: 0;">
+          Jalankan pengujian terlebih dahulu melalui tombol <strong>Uji Ukuran Ini</strong> atau
+          <strong>Jalankan Benchmark Lengkap</strong> agar analisis disusun berdasarkan hasil pengukuran aktual.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>AKA Weather Analyzer &mdash; Tugas Besar Analisis Kompleksitas Algoritma</p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
