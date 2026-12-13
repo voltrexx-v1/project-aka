@@ -354,19 +354,32 @@ func main() {
 		HasilSama:      fpbIter == fpbRek,
 	}
 
+	// Baca port dari environment variable PORT (untuk Render), default 8080 saat lokal
+	port := os.Getenv("PORT")
+	modeLokal := false
+	if port == "" {
+		port = "8080"
+		modeLokal = true
+	}
+
+	alamat := "0.0.0.0:" + port
+
 	fmt.Println("==============================================")
-	fmt.Println("AKA Weather Analyzer berhasil dijalankan")
+	fmt.Println("Analisis Interval Antarpuncak Suhu Harian")
 	fmt.Println("Jumlah interval :", ringkasanAwal.JumlahInterval)
 	fmt.Println("FPB Iteratif    :", ringkasanAwal.FPBIteratif)
 	fmt.Println("FPB Rekursif    :", ringkasanAwal.FPBRekursif)
-	fmt.Println("Buka di browser : http://localhost:8080")
+	fmt.Println("Server aktif di :", alamat)
+	if modeLokal {
+		fmt.Println("Akses lokal     : http://localhost:" + port)
+	}
 	fmt.Println("==============================================")
 
 	http.HandleFunc("/api/summary", handleSummary)
 	http.HandleFunc("/api/benchmark", handleBenchmark)
 	http.Handle("/", http.FileServer(http.Dir("static")))
 
-	err = http.ListenAndServe(":8080", nil)
+	err = http.ListenAndServe(alamat, nil)
 	if err != nil {
 		fmt.Println("Gagal menjalankan server:", err)
 	}
