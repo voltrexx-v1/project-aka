@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -169,7 +170,7 @@ func jalankanBenchmark(dataAktual []int, algoritma string, daftarUkuran []int) [
 
 	ujiIteratif := algoritma == "iteratif" || algoritma == "keduanya"
 	ujiRekursif := algoritma == "rekursif" || algoritma == "keduanya"
-	const jumlahRonde = 2
+	const jumlahRonde = 10
 
 	for _, ukuran := range daftarUkuran {
 		dataUji, jenisData := siapkanDataUji(dataAktual, ukuran)
@@ -290,15 +291,36 @@ func handleBenchmark(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	daftarUkuran := ukuranInputStandar
+	// Validasi batas ukuran input (1 sampai 10000) untuk mode tunggal maupun lengkap
+	if req.UkuranInput < 1 || req.UkuranInput > 10000 {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Ukuran input harus antara 1 sampai 10000."})
+		return
+	}
+
+	var daftarUkuran []int
 	if req.Mode == "tunggal" {
-		if req.UkuranInput < 1 || req.UkuranInput > 10000 {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusBadRequest)
-			json.NewEncoder(w).Encode(map[string]string{"error": "Ukuran input harus antara 1 sampai 10000."})
-			return
-		}
 		daftarUkuran = []int{req.UkuranInput}
+	} else {
+		// Salin daftar ukuran standar agar tidak berubah secara permanen
+		daftarUkuran = make([]int, len(ukuranInputStandar))
+		copy(daftarUkuran, ukuranInputStandar)
+
+		// Periksa apakah ukuran khusus sudah ada dalam daftar standar
+		sudahAda := false
+		for i := 0; i < len(daftarUkuran); i++ {
+			if daftarUkuran[i] == req.UkuranInput {
+				sudahAda = true
+				break
+			}
+		}
+
+		// Jika belum ada, tambahkan ukuran khusus lalu urutkan dari kecil ke besar
+		if !sudahAda {
+			daftarUkuran = append(daftarUkuran, req.UkuranInput)
+			sort.Ints(daftarUkuran)
+		}
 	}
 
 	hasil := jalankanBenchmark(dataInterval, req.Algoritma, daftarUkuran)

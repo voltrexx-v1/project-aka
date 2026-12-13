@@ -51,7 +51,7 @@ async function jalankanPengujian(mode) {
   const algoritma = document.getElementById("pilihan-algoritma").value;
   const ukuran = parseInt(document.getElementById("input-ukuran").value, 10);
 
-  if (mode === "tunggal" && (isNaN(ukuran) || ukuran < 1 || ukuran > 10000)) {
+  if (isNaN(ukuran) || ukuran < 1 || ukuran > 10000) {
     tampilkanError("Ukuran input harus berupa angka antara 1 sampai 10000.");
     return;
   }
