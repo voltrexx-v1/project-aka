@@ -17,7 +17,6 @@ body {
   padding: 0 20px;
 }
 
-/* Header polos background putih rata kiri */
 .header {
   background-color: #ffffff;
   border-bottom: 1px solid #dddddd;
@@ -39,7 +38,6 @@ body {
   color: #555555;
 }
 
-/* Bagian */
 .bagian {
   margin-bottom: 28px;
 }
@@ -57,7 +55,7 @@ body {
   color: #444444;
 }
 
-/* Kotak polos background putih dan border tipis */
+
 .kotak {
   background-color: #ffffff;
   border: 1px solid #dddddd;
@@ -65,7 +63,7 @@ body {
   padding: 16px;
 }
 
-/* Ringkasan Dataset */
+
 .tabel-info {
   width: 100%;
   border-collapse: collapse;
@@ -128,7 +126,7 @@ body {
   color: #333333;
 }
 
-/* Kontrol Pengujian */
+
 .grid-kontrol {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -224,7 +222,6 @@ body {
   margin: 0;
 }
 
-/* Tabel Perbandingan */
 .pembungkus-tabel {
   overflow-x: auto;
 }
@@ -258,14 +255,13 @@ body {
   padding: 18px !important;
 }
 
-/* Grafik */
 .area-grafik {
   position: relative;
   height: 340px;
   width: 100%;
 }
 
-/* Pesan Error & Footer */
+
 .kotak-error {
   background-color: #ffffff;
   border: 1px solid #b91c1c;
@@ -293,7 +289,6 @@ body {
   margin: 0;
 }
 
-/* Responsif untuk layar kecil / mobile */
 @media (max-width: 768px) {
   .grid-ringkasan,
   .grid-kontrol {

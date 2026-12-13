@@ -1,7 +1,6 @@
 let grafikBenchmark = null;
 let jumlahDataAktual = 846;
 
-// Menampilkan pesan error di bagian atas halaman
 function tampilkanError(pesan) {
   const kotak = document.getElementById("pesan-error");
   kotak.textContent = pesan;
@@ -25,7 +24,6 @@ function perbaruiInfoJenisData() {
   }
 }
 
-// 1. Mengambil ringkasan dataset dari backend (GET /api/summary)
 async function muatRingkasan() {
   try {
     const respon = await fetch("/api/summary");
@@ -47,7 +45,6 @@ async function muatRingkasan() {
   }
 }
 
-// 2. Mengirim permintaan pengujian ke backend (POST /api/benchmark)
 async function jalankanPengujian(mode) {
   document.getElementById("pesan-error").classList.add("tersembunyi");
 
@@ -100,7 +97,7 @@ async function jalankanPengujian(mode) {
   }
 }
 
-// Menampilkan ringkasan cepat saat uji satu ukuran
+
 function tampilkanRingkas(data) {
   const kotak = document.getElementById("hasil-ringkas");
   if (data.mode !== "tunggal" || data.hasil.length === 0) {
@@ -125,7 +122,6 @@ function tampilkanRingkas(data) {
   kotak.classList.remove("tersembunyi");
 }
 
-// 3. Menampilkan hasil pengujian ke dalam tabel HTML
 function tampilkanTabel(daftarHasil, algoritma) {
   const tbody = document.getElementById("isi-tabel-benchmark");
   tbody.innerHTML = "";
@@ -148,7 +144,6 @@ function tampilkanTabel(daftarHasil, algoritma) {
   }
 }
 
-// 4. Menampilkan grafik perbandingan menggunakan Chart.js
 function tampilkanGrafik(daftarHasil, algoritma, mode, satuan) {
   document.getElementById("pesan-grafik").textContent =
     "Perbandingan waktu eksekusi dalam satuan " + satuan + ".";
@@ -207,7 +202,6 @@ function tampilkanGrafik(daftarHasil, algoritma, mode, satuan) {
   });
 }
 
-// Menjalankan fungsi awal saat halaman selesai dimuat
 document.addEventListener("DOMContentLoaded", function () {
   muatRingkasan();
 

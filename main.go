@@ -11,11 +11,6 @@ import (
 	"time"
 )
 
-// ============================================================================
-// STRUKTUR DATA SEDERHANA
-// ============================================================================
-
-// RingkasanData menyimpan ringkasan dataset untuk endpoint /api/summary.
 type RingkasanData struct {
 	NamaFile       string `json:"namaFile"`
 	JumlahInterval int    `json:"jumlahInterval"`
@@ -24,7 +19,6 @@ type RingkasanData struct {
 	HasilSama      bool   `json:"hasilSama"`
 }
 
-// RequestBenchmark menyimpan pilihan pengguna dari frontend.
 type RequestBenchmark struct {
 	Algoritma   string `json:"algoritma"`   // "iteratif", "rekursif", atau "keduanya"
 	UkuranInput int    `json:"ukuranInput"` // 1 sampai 10000
@@ -41,17 +35,12 @@ type HasilBenchmarkBaris struct {
 	FPBRekursif   int     `json:"fpbRekursif"`
 }
 
-// ResponseBenchmark adalah format JSON balasan endpoint /api/benchmark.
 type ResponseBenchmark struct {
 	Algoritma string                `json:"algoritma"`
 	Mode      string                `json:"mode"`
 	Satuan    string                `json:"satuan"`
 	Hasil     []HasilBenchmarkBaris `json:"hasil"`
 }
-
-// ============================================================================
-// DATA GLOBAL PROGRAM
-// ============================================================================
 
 const lokasiFileCSV = "data/interval_antarpuncak.csv"
 
@@ -62,13 +51,7 @@ var ukuranInputStandar = []int{
 
 var dataInterval []int
 var ringkasanAwal RingkasanData
-
-// penampungHasil memastikan hasil perhitungan tidak diabaikan oleh compiler Go.
 var penampungHasil int
-
-// ============================================================================
-// 1–4. ALGORITMA FPB ITERATIF DAN REKURSIF
-// ============================================================================
 
 // gcdIteratif menghitung FPB dua bilangan menggunakan perulangan (Euclidean).
 // Kompleksitas Waktu: O(log(min(a,b))), Kompleksitas Ruang: O(1).
@@ -123,11 +106,6 @@ func hitungFPBRekursif(data []int) int {
 	return hasil
 }
 
-// ============================================================================
-// 5. MEMBACA DATASET CSV
-// ============================================================================
-
-// bacaIntervalCSV membaca kolom "Selisih_hari" dari file CSV menjadi []int.
 func bacaIntervalCSV(namaFile string) ([]int, error) {
 	file, err := os.Open(namaFile)
 	if err != nil {
@@ -141,7 +119,7 @@ func bacaIntervalCSV(namaFile string) ([]int, error) {
 		return nil, fmt.Errorf("gagal membaca CSV: %v", err)
 	}
 
-	// Cari posisi kolom "Selisih_hari" pada baris header (baris ke-0).
+	// Mencari posisi kolom "Selisih_hari" pada baris header (baris ke-0).
 	indeksKolom := -1
 	for i, namaKolom := range semuaBaris[0] {
 		if strings.TrimSpace(namaKolom) == "Selisih_hari" {
@@ -166,10 +144,6 @@ func bacaIntervalCSV(namaFile string) ([]int, error) {
 	return hasil, nil
 }
 
-// ============================================================================
-// 6–7. PENYIAPAN DATA UJI DAN BENCHMARK
-// ============================================================================
-
 // siapkanDataUji membuat slice sepanjang ukuran yang diminta.
 // Input <= 846 memakai data aktual, input > 846 mengulang urutan data aktual (sintetis).
 func siapkanDataUji(dataAktual []int, ukuran int) ([]int, string) {
@@ -190,7 +164,6 @@ func siapkanDataUji(dataAktual []int, ukuran int) ([]int, string) {
 }
 
 // jalankanBenchmark mengukur waktu eksekusi rata-rata (dalam mikrodetik)
-// dengan warm-up sederhana dan urutan bergantian untuk mengurangi bias.
 func jalankanBenchmark(dataAktual []int, algoritma string, daftarUkuran []int) []HasilBenchmarkBaris {
 	var daftarHasil []HasilBenchmarkBaris
 
@@ -201,7 +174,6 @@ func jalankanBenchmark(dataAktual []int, algoritma string, daftarUkuran []int) [
 	for _, ukuran := range daftarUkuran {
 		dataUji, jenisData := siapkanDataUji(dataAktual, ukuran)
 
-		// Pengulangan sederhana per ronde agar input kecil tetap terbaca oleh timer sistem.
 		ulangPerRonde := 1000
 		if ukuran <= 10 {
 			ulangPerRonde = 300000
@@ -211,7 +183,6 @@ func jalankanBenchmark(dataAktual []int, algoritma string, daftarUkuran []int) [
 			ulangPerRonde = 3000
 		}
 
-		// Warm-up sederhana sebelum pengukuran dimulai.
 		for w := 0; w < 3; w++ {
 			if ujiIteratif {
 				penampungHasil = hitungFPBIteratif(dataUji)
@@ -226,8 +197,6 @@ func jalankanBenchmark(dataAktual []int, algoritma string, daftarUkuran []int) [
 		fpbIteratif := 0
 		fpbRekursif := 0
 
-		// Jalankan 2 ronde dengan urutan bergantian agar lebih adil:
-		// Ronde 0: Iteratif lalu Rekursif | Ronde 1: Rekursif lalu Iteratif.
 		for ronde := 0; ronde < jumlahRonde; ronde++ {
 			if ronde%2 == 0 {
 				if ujiIteratif {
@@ -289,10 +258,6 @@ func jalankanBenchmark(dataAktual []int, algoritma string, daftarUkuran []int) [
 	return daftarHasil
 }
 
-// ============================================================================
-// 8–9. HANDLER API (HTTP)
-// ============================================================================
-
 // handleSummary mengirim ringkasan dataset dan FPB (GET /api/summary).
 func handleSummary(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
@@ -311,7 +276,6 @@ func handleBenchmark(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Nilai bawaan jika tidak ada body JSON
 	req := RequestBenchmark{
 		Algoritma:   "keduanya",
 		UkuranInput: len(dataInterval),
@@ -319,7 +283,6 @@ func handleBenchmark(w http.ResponseWriter, r *http.Request) {
 	}
 	json.NewDecoder(r.Body).Decode(&req)
 
-	// Validasi pilihan algoritma
 	if req.Algoritma != "iteratif" && req.Algoritma != "rekursif" && req.Algoritma != "keduanya" {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
@@ -327,7 +290,6 @@ func handleBenchmark(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Tentukan daftar ukuran yang diuji berdasarkan mode
 	daftarUkuran := ukuranInputStandar
 	if req.Mode == "tunggal" {
 		if req.UkuranInput < 1 || req.UkuranInput > 10000 {
@@ -351,7 +313,7 @@ func handleBenchmark(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
-	// 1. Baca seluruh interval dari file CSV
+	// Membaca seluruh interval dari file CSV
 	var err error
 	dataInterval, err = bacaIntervalCSV(lokasiFileCSV)
 	if err != nil {
@@ -359,7 +321,7 @@ func main() {
 		return
 	}
 
-	// 2. Hitung FPB satu kali saat program dimulai
+	// Menghitung FPB satu kali saat program dimulai
 	fpbIter := hitungFPBIteratif(dataInterval)
 	fpbRek := hitungFPBRekursif(dataInterval)
 	ringkasanAwal = RingkasanData{
@@ -378,12 +340,10 @@ func main() {
 	fmt.Println("Buka di browser : http://localhost:8080")
 	fmt.Println("==============================================")
 
-	// 3. Daftarkan endpoint API dan folder static untuk website
 	http.HandleFunc("/api/summary", handleSummary)
 	http.HandleFunc("/api/benchmark", handleBenchmark)
 	http.Handle("/", http.FileServer(http.Dir("static")))
 
-	// 4. Jalankan server pada port 8080
 	err = http.ListenAndServe(":8080", nil)
 	if err != nil {
 		fmt.Println("Gagal menjalankan server:", err)
