@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Analisis Interval Antarpuncak Suhu Harian</title>
+  <title>Analisis Interval Suhu</title>
   <link rel="stylesheet" href="/style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <header class="header">
     <div class="container">
-      <h1>Analisis Interval Antarpuncak Suhu Harian</h1>
-      <p class="subtitle">Menggunakan Algoritma FPB (Euclidean) Iteratif dan Rekursif</p>
+      <h1>Analisis Interval Suhu</h1>
+      <p class="subtitle">Analisis Perbandingan Kompleksitas Algoritma FPB Euclidean Iteratif dan Rekursif pada Interval Antarpuncak Suhu Harian Menggunakan Dataset Kaggle Weather History</p>
     </div>
   </header>
 
   <main class="container">
-    <div id="pesan-error" class="kotak-error tersembunyi"></div>
+    <div id="pesan-error" class="kotak-error tersembunyi" role="alert"></div>
 
-    <!-- Ringkasan Dataset -->
+    <!-- 1. Ringkasan Dataset -->
     <section class="bagian">
       <h2>Ringkasan Dataset</h2>
 
@@ -31,11 +31,19 @@
             </tr>
             <tr>
               <th>Sumber Dataset</th>
-              <td>Kaggle Weather Dataset</td>
+              <td>Kaggle Weather History Dataset</td>
             </tr>
             <tr>
               <th>Variabel Utama</th>
               <td>Temperature (C)</td>
+            </tr>
+            <tr>
+              <th>Data Harian</th>
+              <td>4.018</td>
+            </tr>
+            <tr>
+              <th>Puncak Lokal Suhu</th>
+              <td>847</td>
             </tr>
             <tr>
               <th>File Hasil Preprocessing</th>
@@ -46,7 +54,7 @@
 
         <div class="grid-ringkasan">
           <div class="kartu-stat">
-            <span class="label-stat">Jumlah Interval</span>
+            <span class="label-stat">Interval Antarpuncak</span>
             <strong class="nilai-stat" id="jumlah-interval">-</strong>
           </div>
 
@@ -62,17 +70,16 @@
         </div>
       </div>
 
-      <!-- Catatan Interpretasi Hasil Dataset -->
       <div class="catatan-interpretasi">
-        <strong>Catatan Interpretasi Hasil Dataset:</strong> Hasil FPB keseluruhan bernilai <strong>1</strong> menunjukkan bahwa seluruh interval antarpuncak suhu harian pada dataset tidak memiliki pembagi bersama yang lebih besar dari 1. Oleh karena itu, hasil ini tidak mengklaim keberadaan satu periode siklus iklim berulang yang seragam.
+        <strong>Catatan Interpretasi Hasil Dataset:</strong> Dari 4.018 data harian suhu udara diperoleh 847 puncak lokal suhu dan 846 interval antarpuncak (dalam satuan hari). FPB dihitung dari kumpulan interval antarpuncak tersebut. Hasil FPB keseluruhan bernilai <strong>1</strong> menunjukkan bahwa seluruh interval tidak memiliki pembagi bersama yang lebih besar dari 1.
       </div>
     </section>
 
-    <!-- Pengujian Waktu Eksekusi -->
+    <!-- 2. Pengujian Waktu Eksekusi (Benchmark) -->
     <section class="bagian">
-      <h2>Pengujian Waktu Eksekusi</h2>
+      <h2>Pengujian Waktu Eksekusi (Benchmark)</h2>
       <p class="keterangan">
-        Input sampai 846 menggunakan data interval aktual. Input > 846 menggunakan data sintetis dari pengulangan interval aktual. Data sintetis bukan data pengamatan cuaca baru.
+        Masukkan satu atau beberapa ukuran input <strong>n</strong> (1 – 10.000) yang dipisahkan dengan tanda koma (<code>,</code>). Ukuran input sampai 846 menggunakan data interval aktual, sedangkan ukuran di atas 846 menggunakan data sintetis dari pengulangan interval aktual (bukan data pengamatan cuaca baru).
       </p>
 
       <div class="kotak">
@@ -87,28 +94,31 @@
           </div>
 
           <div class="grup-input">
-            <label for="input-ukuran">Ukuran Input (1 – 10.000)</label>
-            <input type="number" id="input-ukuran" min="1" max="10000" value="846" placeholder="Contoh: 846">
+            <label for="input-ukuran">Ukuran Input (1 – 10.000, pisahkan dengan koma)</label>
+            <input
+              type="text"
+              id="input-ukuran"
+              value="1, 10, 20, 50, 100, 500, 846, 1000, 5000, 10000"
+              placeholder="Contoh: 10, 40, 80, 29, 39, 54"
+              autocomplete="off"
+            >
             <p id="info-jenis-data" class="info-jenis-data">
-              Jenis data: Aktual (menggunakan 846 data interval aktual).
+              10 ukuran input terbaca (1, 10, 20, 50, 100, 500, 846, 1000, 5000, 10000) — 7 Aktual (≤ 846), 3 Sintetis (&gt; 846).
             </p>
           </div>
         </div>
 
         <div class="grup-tombol">
-          <button id="tombol-uji-tunggal" class="tombol">Uji Ukuran Ini</button>
-          <button id="tombol-benchmark" class="tombol tombol-utama">Uji Semua Ukuran Input</button>
+          <button type="button" id="tombol-benchmark" class="tombol tombol-utama">Jalankan Benchmark</button>
         </div>
       </div>
 
       <p id="status-benchmark" class="status-teks">
-        Pilih algoritma dan ukuran input, lalu klik Uji Ukuran Ini atau Uji Semua Ukuran Input.
+        Pilih algoritma dan atur daftar ukuran input, lalu klik Jalankan Benchmark.
       </p>
-
-      <div id="hasil-ringkas" class="kotak hasil-ringkas tersembunyi"></div>
     </section>
 
-    <!-- Tabel Perbandingan Running Time -->
+    <!-- 3. Tabel Perbandingan Running Time -->
     <section class="bagian">
       <h2>Tabel Perbandingan Running Time</h2>
       <div class="kotak">
@@ -116,7 +126,7 @@
           <table class="tabel-data">
             <thead>
               <tr>
-                <th>Ukuran Input</th>
+                <th>Ukuran Input (n)</th>
                 <th>Jenis Data</th>
                 <th>Waktu Iteratif (µs)</th>
                 <th>Waktu Rekursif (µs)</th>
@@ -127,7 +137,7 @@
             <tbody id="isi-tabel-benchmark">
               <tr>
                 <td colspan="6" class="baris-kosong">
-                  Belum ada hasil pengujian. Jalankan pengujian pada bagian di atas.
+                  Belum ada hasil pengujian. Klik Jalankan Benchmark pada bagian di atas.
                 </td>
               </tr>
             </tbody>
@@ -136,23 +146,31 @@
       </div>
     </section>
 
-    <!-- Grafik Perbandingan Running Time -->
+    <!-- 4. Grafik Perbandingan Running Time -->
     <section class="bagian">
       <h2>Grafik Perbandingan Running Time</h2>
       <div class="kotak">
         <p id="pesan-grafik" class="keterangan">
-          Grafik akan ditampilkan setelah pengujian selesai dijalankan.
+          Grafik Line akan ditampilkan setelah benchmark dijalankan.
         </p>
         <div class="area-grafik">
           <canvas id="grafik-benchmark"></canvas>
         </div>
       </div>
     </section>
+
+    <!-- 5. Analisis dan Kesimpulan Benchmark -->
+    <section class="bagian">
+      <h2>Analisis dan Kesimpulan Benchmark</h2>
+      <div id="analisis-benchmark" class="kotak teks-analisis">
+        Jalankan benchmark untuk menampilkan ringkasan analisis berdasarkan hasil pengukuran aktual.
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
     <div class="container">
-      <p>Analisis Interval Antarpuncak Suhu Harian - Tugas Besar Analisis Kompleksitas Algoritma</p>
+      <p>Analisis Interval Suhu</p>
     </div>
   </footer>
 

@@ -33,8 +33,8 @@ body {
 }
 
 .subtitle {
-  margin: 4px 0 0;
-  font-size: 15px;
+  margin: 6px 0 0;
+  font-size: 14px;
   color: #555555;
 }
 
@@ -55,14 +55,12 @@ body {
   color: #444444;
 }
 
-
 .kotak {
   background-color: #ffffff;
   border: 1px solid #dddddd;
   border-radius: 4px;
   padding: 16px;
 }
-
 
 .tabel-info {
   width: 100%;
@@ -126,10 +124,9 @@ body {
   color: #333333;
 }
 
-
 .grid-kontrol {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr 2fr;
   gap: 16px;
   margin-bottom: 14px;
 }
@@ -181,14 +178,10 @@ body {
   color: #222222;
   border: 1px solid #999999;
   border-radius: 4px;
-  padding: 8px 16px;
+  padding: 9px 18px;
   font-size: 14px;
   font-family: inherit;
   cursor: pointer;
-}
-
-.tombol:hover {
-  background-color: #f3f3f3;
 }
 
 .tombol-utama {
@@ -210,16 +203,6 @@ body {
   margin: 10px 0 0;
   font-size: 14px;
   color: #333333;
-}
-
-.hasil-ringkas {
-  margin-top: 12px;
-  font-size: 14px;
-  color: #222222;
-}
-
-.hasil-ringkas p {
-  margin: 0;
 }
 
 .pembungkus-tabel {
@@ -257,10 +240,22 @@ body {
 
 .area-grafik {
   position: relative;
-  height: 340px;
+  height: 360px;
   width: 100%;
 }
 
+.teks-analisis {
+  font-size: 14px;
+  color: #333333;
+}
+
+.teks-analisis p {
+  margin: 0 0 8px;
+}
+
+.teks-analisis p:last-child {
+  margin-bottom: 0;
+}
 
 .kotak-error {
   background-color: #ffffff;

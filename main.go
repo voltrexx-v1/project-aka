@@ -21,12 +21,11 @@ type RingkasanData struct {
 }
 
 type RequestBenchmark struct {
-	Algoritma   string `json:"algoritma"`   // "iteratif", "rekursif", atau "keduanya"
-	UkuranInput int    `json:"ukuranInput"` // 1 sampai 10000
-	Mode        string `json:"mode"`        // "tunggal" atau "lengkap"
+	Algoritma    string `json:"algoritma"`
+	InputUkuran  string `json:"inputUkuran"`
+	DaftarUkuran []int  `json:"daftarUkuran"`
 }
 
-// HasilBenchmarkBaris menyimpan hasil pengukuran untuk satu ukuran input.
 type HasilBenchmarkBaris struct {
 	UkuranInput   int     `json:"ukuranInput"`
 	JenisData     string  `json:"jenisData"`
@@ -38,24 +37,21 @@ type HasilBenchmarkBaris struct {
 
 type ResponseBenchmark struct {
 	Algoritma string                `json:"algoritma"`
-	Mode      string                `json:"mode"`
 	Satuan    string                `json:"satuan"`
 	Hasil     []HasilBenchmarkBaris `json:"hasil"`
 }
 
-const lokasiFileCSV = "data/interval_antarpuncak.csv"
-
-var ukuranInputStandar = []int{
-	1, 10, 20, 50, 100,
-	500, 846, 1000, 5000, 10000,
-}
+const (
+	lokasiFileCSV    = "data/interval_antarpuncak.csv"
+	ukuranMinimal    = 1
+	ukuranMaksimal   = 10000
+	maksJumlahUkuran = 200
+)
 
 var dataInterval []int
 var ringkasanAwal RingkasanData
 var penampungHasil int
 
-// gcdIteratif menghitung FPB dua bilangan menggunakan perulangan (Euclidean).
-// Kompleksitas Waktu: O(log(min(a,b))), Kompleksitas Ruang: O(1).
 func gcdIteratif(a, b int) int {
 	for b != 0 {
 		a, b = b, a%b
@@ -68,8 +64,6 @@ func gcdIteratif(a, b int) int {
 	return a
 }
 
-// gcdRekursif menghitung FPB dua bilangan menggunakan pemanggilan rekursif.
-// Kompleksitas Waktu: O(log(min(a,b))), Kompleksitas Ruang: O(log(min(a,b))).
 func gcdRekursif(a, b int) int {
 	if b == 0 {
 		if a < 0 {
@@ -81,7 +75,6 @@ func gcdRekursif(a, b int) int {
 	return gcdRekursif(b, a%b)
 }
 
-// hitungFPBIteratif menghitung FPB dari seluruh elemen slice dengan gcdIteratif.
 func hitungFPBIteratif(data []int) int {
 	if len(data) == 0 {
 		return 0
@@ -94,7 +87,6 @@ func hitungFPBIteratif(data []int) int {
 	return hasil
 }
 
-// hitungFPBRekursif menghitung FPB dari seluruh elemen slice dengan gcdRekursif.
 func hitungFPBRekursif(data []int) int {
 	if len(data) == 0 {
 		return 0
@@ -120,7 +112,6 @@ func bacaIntervalCSV(namaFile string) ([]int, error) {
 		return nil, fmt.Errorf("gagal membaca CSV: %v", err)
 	}
 
-	// Mencari posisi kolom "Selisih_hari" pada baris header (baris ke-0).
 	indeksKolom := -1
 	for i, namaKolom := range semuaBaris[0] {
 		if strings.TrimSpace(namaKolom) == "Selisih_hari" {
@@ -132,8 +123,7 @@ func bacaIntervalCSV(namaFile string) ([]int, error) {
 		return nil, fmt.Errorf("kolom 'Selisih_hari' tidak ditemukan")
 	}
 
-	// Ubah setiap nilai interval (baris ke-1 sampai akhir) menjadi angka int.
-	var hasil []int
+	hasil := make([]int, 0, len(semuaBaris)-1)
 	for i := 1; i < len(semuaBaris); i++ {
 		angka, err := strconv.Atoi(strings.TrimSpace(semuaBaris[i][indeksKolom]))
 		if err != nil {
@@ -145,16 +135,85 @@ func bacaIntervalCSV(namaFile string) ([]int, error) {
 	return hasil, nil
 }
 
-// siapkanDataUji membuat slice sepanjang ukuran yang diminta.
-// Input <= 846 memakai data aktual, input > 846 mengulang urutan data aktual (sintetis).
+func validasiDaftarUkuran(daftar []int) ([]int, error) {
+	if len(daftar) == 0 {
+		return nil, fmt.Errorf("Ukuran input tidak boleh kosong.")
+	}
+	if len(daftar) > maksJumlahUkuran {
+		return nil, fmt.Errorf("Jumlah ukuran input maksimal %d dalam sekali pengujian.", maksJumlahUkuran)
+	}
+
+	salinan := make([]int, len(daftar))
+	for i, nilai := range daftar {
+		if nilai == 0 {
+			return nil, fmt.Errorf("Ukuran input ke-%d tidak boleh bernilai 0. Batas minimum adalah 1.", i+1)
+		}
+		if nilai < ukuranMinimal {
+			return nil, fmt.Errorf("Ukuran input ke-%d (%d) tidak boleh bernilai negatif.", i+1, nilai)
+		}
+		if nilai > ukuranMaksimal {
+			return nil, fmt.Errorf("Ukuran input ke-%d (%d) melebihi batas maksimal 10.000.", i+1, nilai)
+		}
+		salinan[i] = nilai
+	}
+
+	sort.Ints(salinan)
+
+	unik := make([]int, 0, len(salinan))
+	for _, nilai := range salinan {
+		if len(unik) == 0 || unik[len(unik)-1] != nilai {
+			unik = append(unik, nilai)
+		}
+	}
+	return unik, nil
+}
+
+func parseDaftarUkuran(raw string) ([]int, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return nil, fmt.Errorf("Ukuran input tidak boleh kosong. Masukkan bilangan bulat (1–10.000) dipisahkan koma.")
+	}
+
+	bagian := strings.Split(trimmed, ",")
+	if len(bagian) > maksJumlahUkuran {
+		return nil, fmt.Errorf("Jumlah ukuran input maksimal %d dalam sekali pengujian.", maksJumlahUkuran)
+	}
+
+	daftar := make([]int, 0, len(bagian))
+	for i, teks := range bagian {
+		token := strings.TrimSpace(teks)
+		if token == "" {
+			return nil, fmt.Errorf("Terdapat koma ganda atau pemisah tanpa angka pada posisi ke-%d.", i+1)
+		}
+		if strings.Contains(token, ".") {
+			return nil, fmt.Errorf("Ukuran input ke-%d ('%s') tidak boleh berupa angka desimal.", i+1, token)
+		}
+		if strings.HasPrefix(token, "-") {
+			return nil, fmt.Errorf("Ukuran input ke-%d ('%s') tidak boleh bernilai negatif.", i+1, token)
+		}
+
+		for j := 0; j < len(token); j++ {
+			if token[j] < '0' || token[j] > '9' {
+				return nil, fmt.Errorf("Ukuran input ke-%d ('%s') tidak valid. Gunakan bilangan bulat dipisahkan koma.", i+1, token)
+			}
+		}
+
+		nilai, err := strconv.Atoi(token)
+		if err != nil {
+			return nil, fmt.Errorf("Ukuran input ke-%d ('%s') melebihi batas maksimal 10.000.", i+1, token)
+		}
+		daftar = append(daftar, nilai)
+	}
+
+	return validasiDaftarUkuran(daftar)
+}
+
 func siapkanDataUji(dataAktual []int, ukuran int) ([]int, string) {
 	dataUji := make([]int, ukuran)
 	jumlahAktual := len(dataAktual)
 
 	if ukuran <= jumlahAktual {
-		for i := 0; i < ukuran; i++ {
-			dataUji[i] = dataAktual[i]
-		}
+		copy(dataUji, dataAktual[:ukuran])
 		return dataUji, "Aktual"
 	}
 
@@ -164,9 +223,8 @@ func siapkanDataUji(dataAktual []int, ukuran int) ([]int, string) {
 	return dataUji, "Sintetis"
 }
 
-// jalankanBenchmark mengukur waktu eksekusi rata-rata (dalam mikrodetik)
 func jalankanBenchmark(dataAktual []int, algoritma string, daftarUkuran []int) []HasilBenchmarkBaris {
-	var daftarHasil []HasilBenchmarkBaris
+	daftarHasil := make([]HasilBenchmarkBaris, 0, len(daftarUkuran))
 
 	ujiIteratif := algoritma == "iteratif" || algoritma == "keduanya"
 	ujiRekursif := algoritma == "rekursif" || algoritma == "keduanya"
@@ -259,83 +317,70 @@ func jalankanBenchmark(dataAktual []int, algoritma string, daftarUkuran []int) [
 	return daftarHasil
 }
 
-// handleSummary mengirim ringkasan dataset dan FPB (GET /api/summary).
-func handleSummary(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Gunakan metode GET", http.StatusMethodNotAllowed)
-		return
-	}
-
+func tulisJSON(w http.ResponseWriter, status int, payload any) {
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(ringkasanAwal)
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(payload)
 }
 
-// handleBenchmark menjalankan pengujian sesuai pilihan pengguna (POST /api/benchmark).
+func handleSummary(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		tulisJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Gunakan metode GET."})
+		return
+	}
+
+	tulisJSON(w, http.StatusOK, ringkasanAwal)
+}
+
 func handleBenchmark(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Gunakan metode POST", http.StatusMethodNotAllowed)
+		tulisJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Gunakan metode POST."})
 		return
 	}
 
-	req := RequestBenchmark{
-		Algoritma:   "keduanya",
-		UkuranInput: len(dataInterval),
-		Mode:        "lengkap",
+	var req RequestBenchmark
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		tulisJSON(w, http.StatusBadRequest, map[string]string{"error": "Format permintaan JSON tidak valid."})
+		return
 	}
-	json.NewDecoder(r.Body).Decode(&req)
 
+	if req.Algoritma == "" {
+		req.Algoritma = "keduanya"
+	}
 	if req.Algoritma != "iteratif" && req.Algoritma != "rekursif" && req.Algoritma != "keduanya" {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{"error": "Pilihan algoritma tidak valid."})
-		return
-	}
-
-	// Validasi batas ukuran input (1 sampai 10000) untuk mode tunggal maupun lengkap
-	if req.UkuranInput < 1 || req.UkuranInput > 10000 {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(map[string]string{"error": "Ukuran input harus antara 1 sampai 10000."})
+		tulisJSON(w, http.StatusBadRequest, map[string]string{"error": "Pilihan algoritma tidak valid."})
 		return
 	}
 
 	var daftarUkuran []int
-	if req.Mode == "tunggal" {
-		daftarUkuran = []int{req.UkuranInput}
+	var err error
+	if req.InputUkuran != "" {
+		daftarUkuran, err = parseDaftarUkuran(req.InputUkuran)
 	} else {
-		// Salin daftar ukuran standar agar tidak berubah secara permanen
-		daftarUkuran = make([]int, len(ukuranInputStandar))
-		copy(daftarUkuran, ukuranInputStandar)
-
-		// Periksa apakah ukuran khusus sudah ada dalam daftar standar
-		sudahAda := false
-		for i := 0; i < len(daftarUkuran); i++ {
-			if daftarUkuran[i] == req.UkuranInput {
-				sudahAda = true
-				break
-			}
-		}
-
-		// Jika belum ada, tambahkan ukuran khusus lalu urutkan dari kecil ke besar
-		if !sudahAda {
-			daftarUkuran = append(daftarUkuran, req.UkuranInput)
-			sort.Ints(daftarUkuran)
-		}
+		daftarUkuran, err = validasiDaftarUkuran(req.DaftarUkuran)
+	}
+	if err != nil {
+		tulisJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
 	}
 
 	hasil := jalankanBenchmark(dataInterval, req.Algoritma, daftarUkuran)
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(ResponseBenchmark{
+	tulisJSON(w, http.StatusOK, ResponseBenchmark{
 		Algoritma: req.Algoritma,
-		Mode:      req.Mode,
 		Satuan:    "µs",
 		Hasil:     hasil,
 	})
 }
 
+func tanpaCache(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
+		next.ServeHTTP(w, r)
+	})
+}
+
 func main() {
-	// Membaca seluruh interval dari file CSV
 	var err error
 	dataInterval, err = bacaIntervalCSV(lokasiFileCSV)
 	if err != nil {
@@ -343,7 +388,6 @@ func main() {
 		return
 	}
 
-	// Menghitung FPB satu kali saat program dimulai
 	fpbIter := hitungFPBIteratif(dataInterval)
 	fpbRek := hitungFPBRekursif(dataInterval)
 	ringkasanAwal = RingkasanData{
@@ -354,33 +398,25 @@ func main() {
 		HasilSama:      fpbIter == fpbRek,
 	}
 
-	// Baca port dari environment variable PORT (untuk Render), default 8080 saat lokal
 	port := os.Getenv("PORT")
-	modeLokal := false
 	if port == "" {
 		port = "8080"
-		modeLokal = true
 	}
-
 	alamat := "0.0.0.0:" + port
 
 	fmt.Println("==============================================")
-	fmt.Println("Analisis Interval Antarpuncak Suhu Harian")
+	fmt.Println("AKA Analisis Interval Suhu")
 	fmt.Println("Jumlah interval :", ringkasanAwal.JumlahInterval)
 	fmt.Println("FPB Iteratif    :", ringkasanAwal.FPBIteratif)
 	fmt.Println("FPB Rekursif    :", ringkasanAwal.FPBRekursif)
-	fmt.Println("Server aktif di :", alamat)
-	if modeLokal {
-		fmt.Println("Akses lokal     : http://localhost:" + port)
-	}
+	fmt.Println("Server aktif di : http://localhost:" + port)
 	fmt.Println("==============================================")
 
 	http.HandleFunc("/api/summary", handleSummary)
 	http.HandleFunc("/api/benchmark", handleBenchmark)
-	http.Handle("/", http.FileServer(http.Dir("static")))
+	http.Handle("/", tanpaCache(http.FileServer(http.Dir("static"))))
 
-	err = http.ListenAndServe(alamat, nil)
-	if err != nil {
+	if err := http.ListenAndServe(alamat, nil); err != nil {
 		fmt.Println("Gagal menjalankan server:", err)
 	}
 }
